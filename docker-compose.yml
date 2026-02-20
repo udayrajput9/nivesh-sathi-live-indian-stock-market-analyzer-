@@ -1,0 +1,35 @@
+# Docker Compose for Nivesh Sathi Platform
+# Generated on 2025-10-07 03:25:15
+
+version: '3.8'
+
+services:
+  nivesh-sathi-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+      - "8443:443"
+    container_name: nivesh-sathi-platform
+    restart: unless-stopped
+    environment:
+      - NGINX_HOST=localhost
+      - NGINX_PORT=80
+    volumes:
+      - ./logs:/var/log/nginx
+      - ./ssl:/etc/nginx/ssl:ro
+    networks:
+      - nivesh-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nivesh-sathi.rule=Host(`localhost`)"
+      - "traefik.http.services.nivesh-sathi.loadbalancer.server.port=80"
+
+networks:
+  nivesh-network:
+    driver: bridge
+
+volumes:
+  nginx-logs:
+    driver: local
